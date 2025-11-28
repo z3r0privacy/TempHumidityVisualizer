@@ -19,16 +19,16 @@ class ImapService:
         self._state = 0
 
     def __enter__(self):
-        print(f"Logging in to {self._server} with user {self._user} and pass {self._pass[:2]}***{self._pass[-2:]}")
+        print(f"[*] Logging in to {self._server} with user {self._user}")
         self.mailserver = imaplib.IMAP4_SSL(host=self._server)
         res, details = self.mailserver.login(self._user, self._pass)
         if res != "OK":
-            raise Exception(f"Failed to login: {details}")
+            raise Exception(f"[-] Failed to login: {details}")
         self._state += 1
         res, details = self.mailserver.select("inbox")
         if res != "OK":
             self._teardown()
-            raise Exception(f"Failed to select inbox: {details}")
+            raise Exception(f"[-] Failed to select inbox: {details}")
         self._state += 1
 
     def __exit__(self, exc_type, exc_value, traceback):
@@ -37,7 +37,7 @@ class ImapService:
     def get_unseen_mail_ids(self):
         res, details = self.mailserver.search(None, "unSeen")
         if res != "OK":
-            raise Exception(f"Failed to get unread mails: {details}")
+            raise Exception(f"[-] Failed to get unread mails: {details}")
         if not details[0]:
             return []
         return details[0].split(b" ")
@@ -45,7 +45,7 @@ class ImapService:
     def get_mail(self, mail_id):
         res, details = self.mailserver.fetch(mail_id, "(RFC822)")
         if res != "OK":
-            raise Exception(f"Failed to fetch message {mail_id}: {details}")
+            raise Exception(f"[-] Failed to fetch message {mail_id}: {details}")
         return email.message_from_bytes(details[0][1])
 
     @staticmethod
