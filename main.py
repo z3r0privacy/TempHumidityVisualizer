@@ -1,4 +1,4 @@
-import os
+import os, traceback
 from time import sleep
 from imap import ImapService
 from influx import InfluxClient
@@ -23,7 +23,7 @@ def query_imap(imap):
 
 def main():
     try:
-        creds_raw = open("/run/secrets/imap_creds").read().split(":")
+        creds_raw = open("/run/secrets/imap_creds").read().strip().split(":")
     except Exception as e:
         print("Failed to read secrets: " + e)
         return
@@ -44,6 +44,7 @@ def main():
             influx.ingest_to_influx(files_to_ingest)
         except Exception as e:
             print(f"[-] Failed to ingest data from mail to influx: {e}")
+            print(traceback.format_exc())
 
         print("[*] Sleeping for 60 seconds before the next run")
         sleep(60)
