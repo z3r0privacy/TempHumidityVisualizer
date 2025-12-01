@@ -1,9 +1,6 @@
 services:
   temphumidityvisualizer:
-    image: temphumidityvisualizer
-    build:
-      context: .
-      dockerfile: ./Dockerfile
+    image: z3r0privacy/temphumidityvisualizer
     restart: unless-stopped
     secrets:
       - imap_creds
@@ -18,8 +15,6 @@ services:
     container_name: influxdb3-core
     image: influxdb:3-core
     restart: unless-stopped
-    ports:
-      - 8181:8181
     command:
       - influxdb3
       - serve
@@ -42,7 +37,11 @@ services:
     depends_on:
       - influxdb3-core
     ports:
-      - '3000:3000'    
+      - '3000:3000'
+    #volumes:
+    #  - type: bind
+    #    source: ~/grafana
+    #    target: /var/lib/grafana
 
 secrets:
   imap_creds:

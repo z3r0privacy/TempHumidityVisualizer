@@ -2,7 +2,7 @@ import requests as r
 from datetime import datetime
 
 class InfluxClient:
-    def __inti__(self, url, db_name, table_name):
+    def __init__(self, url, db_name, table_name):
         self.url = url
         self.db_name = db_name
         self.table_name = table_name    
