@@ -2,6 +2,7 @@ import os, traceback
 from time import sleep
 from imap import ImapService
 from influx import InfluxClient
+from gotify import Gotify
 
 def query_imap(imap):
     files_to_ingest = []
@@ -22,10 +23,22 @@ def query_imap(imap):
     return files_to_ingest
 
 def main():
+    gotify = Gotify.get_not_used_impl()
+    if "gotify_url" in os.environ:
+        try:
+            gotify_token = open("/run/secrets/gotify_token").read().strip()
+            gotify = Gotify(os.environ['gotify_url'], gotify_token)
+        except Exception as e:
+            print(f"Failed to read gotify secret: {e}")
+            return
+        
+    if "gotify_dbg" in os.environ:
+        gotify.push_message("Dbg: Start", "TempHum Started")
+
     try:
         creds_raw = open("/run/secrets/imap_creds").read().strip().split(":")
     except Exception as e:
-        print("Failed to read secrets: " + e)
+        print("Failed to read imap secrets: " + e)
         return
     
     imap_user = creds_raw[0]
@@ -41,10 +54,16 @@ def main():
             with imap:
                 files_to_ingest = query_imap(imap)
 
-            influx.ingest_to_influx(files_to_ingest)
+            if influx.ingest_to_influx(files_to_ingest):
+                gotify.push_message("Data successfully ingested", f"Ingested {len(files_to_ingest)} files to Influx")
         except Exception as e:
             print(f"[-] Failed to ingest data from mail to influx: {e}")
             print(traceback.format_exc())
+            try:
+                gotify.push_message("Failed to ingest data from mail to influx", traceback.format_exc())
+            except Exception as ee:
+                print(f"[-] Failed to send log to gotify: {ee}")
+                print(traceback.format_exc())
 
         print("[*] Sleeping for 60 seconds before the next run")
         sleep(60)

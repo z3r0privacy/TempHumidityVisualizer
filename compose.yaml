@@ -4,11 +4,16 @@ services:
     restart: unless-stopped
     secrets:
       - imap_creds
+      - gotify_token
     environment:
-      - imap_server=your.imap.server
-      - influx_url=http://influxdb3-core:8181
-      - influx_dbname=db-name
-      - influx_tablename=table-name
+      imap_server: your.imap.server
+      influx_url: http://influxdb3-core:8181
+      influx_dbname: db-name
+      influx_tablename: table-name
+      # if omitted, use of gotify is disabled
+      # gotify_url: https://your.gotify.server/
+      # specify to enabled gotify start message
+      # gotify_dbg: true
     depends_on:
       - influxdb3-core
   influxdb3-core:
@@ -46,3 +51,5 @@ services:
 secrets:
   imap_creds:
     file: secrets/imap_creds.txt
+  gotify_token:
+    file: secrets/gotify_token.txt

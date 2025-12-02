@@ -47,6 +47,7 @@ class InfluxClient:
             print(f"[+] table {self.table_name} exists")
 
     def ingest_to_influx(self, files):
+        ingested = False
         for filename, r_data in files:
             influx_line = ""
             name = filename.split("_")[0].replace(" ", "\\ ")
@@ -64,3 +65,5 @@ class InfluxClient:
                 send = r.post(f"{self.url}/api/v3/write_lp?db={self.db_name}", data=influx_line)
                 send.raise_for_status()
                 print(f"[+] Sent contents of file {filename} to influx")
+                ingested = True
+        return ingested
